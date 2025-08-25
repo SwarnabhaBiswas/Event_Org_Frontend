@@ -50,7 +50,10 @@ export default function EventTickets() {
         </select>
         <Link to={`/events/${id}/add-ticket`} className="ml-auto bg-green-600 text-white p-2 rounded hover:bg-green-700">Add Ticket</Link>
       </div>
-      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div 
+        className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4" 
+        style={{ maxHeight: '600px', overflowY: 'scroll' }} // scrollable container with fixed height
+      >
         {tickets.map(t => <TicketCard key={t._id} ticket={t} onChanged={handleChanged} onDeleted={handleDeleted} />)}
       </div>
     </div>

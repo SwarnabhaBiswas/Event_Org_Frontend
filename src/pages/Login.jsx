@@ -19,6 +19,7 @@ export default function Login() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.message || 'Login failed');
       localStorage.setItem('token', data.token);
+      localStorage.setItem('role', data.role);  // Store role for master/admin UI control
       nav('/');
     } catch (err) {
       setError(err.message);
@@ -30,9 +31,25 @@ export default function Login() {
       <form onSubmit={handleSubmit} className="bg-white p-6 rounded shadow w-full max-w-sm">
         <h1 className="text-2xl font-bold mb-4">Admin Login</h1>
         {error && <p className="text-red-600 mb-2">{error}</p>}
-        <input className="border p-2 mb-2 w-full rounded" type="email" placeholder="Email" value={email} onChange={e=>setEmail(e.target.value)} required />
-        <input className="border p-2 mb-4 w-full rounded" type="password" placeholder="Password" value={password} onChange={e=>setPassword(e.target.value)} required />
-        <button className="bg-blue-600 text-white p-2 w-full rounded hover:bg-blue-700">Login</button>
+        <input 
+          className="border p-2 mb-2 w-full rounded" 
+          type="email" 
+          placeholder="Email" 
+          value={email} 
+          onChange={e => setEmail(e.target.value)} 
+          required 
+        />
+        <input 
+          className="border p-2 mb-4 w-full rounded" 
+          type="password" 
+          placeholder="Password" 
+          value={password} 
+          onChange={e => setPassword(e.target.value)} 
+          required 
+        />
+        <button className="bg-blue-600 text-white p-2 w-full rounded hover:bg-blue-700">
+          Login
+        </button>
       </form>
     </div>
   );

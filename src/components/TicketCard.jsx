@@ -1,10 +1,14 @@
+import React, { useRef } from 'react';
+import { QRCodeCanvas } from 'qrcode.react';
+
 export default function TicketCard({ ticket, onChanged, onDeleted }) {
   const token = localStorage.getItem('token');
+  const qrRef = useRef();
 
   const updateField = async (patch) => {
     const res = await fetch(`/api/tickets/${ticket._id}`, {
       method: 'PUT',
-      headers: { 'Content-Type':'application/json', 'Authorization': `Bearer ${token}` },
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
       body: JSON.stringify(patch)
     });
     const data = await res.json();
@@ -20,6 +24,21 @@ export default function TicketCard({ ticket, onChanged, onDeleted }) {
     if (res.ok && onDeleted) onDeleted(ticket._id);
   };
 
+  const downloadQR = () => {
+    if (!qrRef.current) return;
+    const canvas = qrRef.current.querySelector('canvas');
+    if (!canvas) return;
+    const pngUrl = canvas.toDataURL('image/png').replace('image/png', 'image/octet-stream');
+    const link = document.createElement('a');
+    link.href = pngUrl;
+    link.download = `${ticket.name}_ticket_qr.png`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+  if (!ticket) return null; // Defensive programming
+
   return (
     <div className="bg-white rounded shadow p-4 space-y-2">
       <div className="flex justify-between">
@@ -33,13 +52,19 @@ export default function TicketCard({ ticket, onChanged, onDeleted }) {
         <select
           className="border rounded p-1 text-sm"
           value={ticket.status}
-          onChange={(e)=>updateField({ status: e.target.value })}
+          onChange={(e) => updateField({ status: e.target.value })}
         >
           <option value="paid">Paid</option>
           <option value="unpaid">Unpaid</option>
         </select>
       </div>
-      <a className="text-indigo-600 text-sm underline" href={`/qr/${ticket._id}`}>View QR</a>
+      
+        <button
+          onClick={downloadQR}
+          className="bg-blue-600 text-white px-3 py-1 rounded text-sm hover:bg-blue-700"
+        >
+          Download QR
+        </button>
     </div>
   );
 }
